@@ -9,6 +9,7 @@ import {
   initialWindowMetrics,
 } from 'react-native-safe-area-context';
 
+import { FilterSheet } from '@/screens/discover/components/FilterSheet';
 import { UpdateFlowSheet } from '@/screens/settings/components/UpdateFlowSheet';
 import { watchStalls } from '@/dev/stall';
 import { initializeDownloads, setDownloadConcurrency } from '@/downloads/manager';
@@ -55,6 +56,7 @@ export default function RootLayout() {
           />
         </Stack>
         <UpdateFlowSheet />
+        <FilterSheet />
         <StatusBar style="light" />
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -10,8 +10,8 @@ import type { RelatedManga } from './related';
 import { fetchText } from './http';
 import { absoluteUrl, toPath } from './url';
 import { log, ms } from '@/dev/log';
-const CATALOG_PATH =
-  '/biblioteca?order_item=likes_count&order_dir=desc&title=&filter_by=title&author_filter=&type=&demography=shounen&status=';
+import { catalogQuery } from './catalogFilter';
+import type { CatalogFilter } from './catalogFilter';
 
 const STATUS_VALUES: Record<string, string> = {
   publishing: 'Ongoing',
@@ -103,12 +103,11 @@ export async function fetchSearch(
 }
 
 export async function fetchCatalog(
+  filter: CatalogFilter,
   page: number,
   signal?: AbortSignal,
 ): Promise<CatalogPage> {
-  const path = page > 1 ? `${CATALOG_PATH}&page=${page}` : CATALOG_PATH;
-
-  return parseCatalog(await fetchText(path, signal));
+  return parseCatalog(await fetchText(catalogQuery(filter, page), signal));
 }
 
 // shortcut: regex tied to zonatmo's detail markup, migrate to an HTML parser when selectors grow.
