@@ -18,13 +18,13 @@ import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { MangaGridCard } from '@/components/MangaGridCard';
+import { MangaGridSkeleton } from '@/components/Skeleton';
 import { TAB_BAR_CLEARANCE } from '@/navigation/FloatingTabBar';
 import { EMPTY_FILTER, filterSummary } from '@/source/catalogFilter';
 import type { CatalogFilter } from '@/source/catalogFilter';
 import type { MangaListItem } from '@/source/zonatmo';
 import { useColors } from '@/theme/colors';
-import { BROWSE_CELL_PADDING, browseCardWidth } from '@/theme/gridLayout';
-import { BrowseGridSkeleton } from './components/BrowseGridSkeleton';
+import { GRID_CELL_PADDING, mangaCardWidth } from '@/theme/gridLayout';
 import {
   openFilterSheet,
   setCatalogFilter,
@@ -213,7 +213,7 @@ function DiscoverResults({
     loadMore,
     loadingMore,
   } = useDiscoverFeed(term, filter);
-  const cardWidth = browseCardWidth(width);
+  const cardWidth = mangaCardWidth(width);
   const status = gridStatus(
     items.length > 0,
     loading || fetching,
@@ -233,7 +233,7 @@ function DiscoverResults({
   const renderItem = useCallback(
     ({ item }: { item: MangaListItem }) => (
       // FlatList does not measure root margins, so the row gap lives in padding
-      <View style={{ paddingHorizontal: BROWSE_CELL_PADDING }}>
+      <View style={{ paddingHorizontal: GRID_CELL_PADDING }}>
         <MangaGridCard
           path={item.path}
           title={item.title}
@@ -284,7 +284,7 @@ function DiscoverResults({
             className="flex-1"
             style={{ marginBottom: TAB_BAR_CLEARANCE + insets.bottom }}
           >
-            <BrowseGridSkeleton cardWidth={cardWidth} />
+            <MangaGridSkeleton cardWidth={cardWidth} />
           </View>
         ) : null}
 

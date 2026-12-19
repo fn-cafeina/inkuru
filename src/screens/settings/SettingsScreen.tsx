@@ -32,6 +32,14 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const update = useSyncExternalStore(subscribeUpdates, getUpdateState);
   const [concurrency, setConcurrency] = useState(DEFAULT_DOWNLOAD_CONCURRENCY);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+
+  // The floating tab bar overlaps the bottom of the list. Reserve its height
+  // only when the content needs it, and switch scrolling off when the whole
+  // list already fits: a short screen must not drag over empty space.
+  const clearance = insets.bottom + TAB_BAR_CLEARANCE;
+  const fits = viewportHeight > 0 && contentHeight <= viewportHeight;
 
   useEffect(() => {
     void loadDownloadConcurrency().then(setConcurrency);
@@ -63,14 +71,19 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: 16,
-          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-        }}
-      >
+      <View className="flex-1" style={{ paddingTop: 16 }}>
+        <ScrollView
+          className="flex-1"
+          scrollEnabled={!fits}
+          onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}
+          onContentSizeChange={(_width, height) => setContentHeight(height)}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingHorizontal: 20,
+            paddingBottom: fits ? 0 : clearance,
+          }}
+        >
         <SettingSection title="Actualizaciones" className="mt-0">
           <SwitchRow
             icon="bell"
@@ -124,7 +137,8 @@ export default function SettingsScreen() {
             subtitle="Inkuru"
           />
         </SettingSection>
-      </ScrollView>
+        </ScrollView>
+      </View>
     </Screen>
   );
 }

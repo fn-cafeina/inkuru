@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Animated, ScrollView, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { reader } from '@/theme/colors';
+import { GRID_CELL_PADDING } from '@/theme/gridLayout';
 import { COVER_ASPECT_RATIO } from '@/theme/layout';
-import { GRID_GAP, SCREEN_PADDING } from '@/theme/spacing';
 
 type Props = {
   className?: string;
@@ -71,29 +71,49 @@ export function Skeleton({ className, style, tone = 'auto' }: Props) {
   );
 }
 
-/** Mirrors the 3-column MangaGridCard layout used by Discover and Library:
- *  cover, then the two lines the title can take, with the card's own margin. */
+const ROW_GAP = 12;
+const CONTENT_TOP = 4;
+// mt-2 + two 20px title lines
+const TITLE_BLOCK = 8 + 20 + 20;
+
+/** Mirrors the shared 3-column grid: covers, then the two title lines.
+ *  The px-5 wrapper and tab bar offset live in the screen. */
 export function MangaGridSkeleton({ cardWidth }: { cardWidth: number }) {
+  const coverHeight = cardWidth / COVER_ASPECT_RATIO;
+  const rowHeight = coverHeight + TITLE_BLOCK;
+  const [height, setHeight] = useState(0);
+
+  // Partial rows get clipped by the tab bar, so only whole rows are drawn
+  const fitted = Math.max(
+    0,
+    Math.floor((height - CONTENT_TOP + ROW_GAP) / (rowHeight + ROW_GAP)),
+  );
+
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        columnGap: GRID_GAP,
-        paddingHorizontal: SCREEN_PADDING,
-      }}
+    <View
+      className="flex-1 pt-1"
+      onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
     >
-      {Array.from({ length: 9 }, (_, index) => (
-        <View key={index} className="mb-3" style={{ width: cardWidth }}>
-          <Skeleton
-            className="rounded-xl"
-            style={{ width: cardWidth, aspectRatio: COVER_ASPECT_RATIO }}
-          />
-          <Skeleton className="mt-2 h-4 rounded" />
-          <Skeleton className="mt-1 h-4 w-2/3 rounded" />
+      {Array.from({ length: fitted }).map((__, row) => (
+        <View key={`row-${row}`} className="flex-row">
+          {Array.from({ length: 3 }).map((_, column) => (
+            <View
+              key={`card-${row}-${column}`}
+              className="mb-3"
+              style={{ paddingHorizontal: GRID_CELL_PADDING }}
+            >
+              <Skeleton
+                className="rounded-xl"
+                style={{ width: cardWidth, height: coverHeight }}
+              />
+              <View className="mt-2 gap-1.5">
+                <Skeleton className="h-4 w-[85%] rounded" />
+                <Skeleton className="h-4 w-[55%] rounded" />
+              </View>
+            </View>
+          ))}
         </View>
       ))}
-    </ScrollView>
+    </View>
   );
 }

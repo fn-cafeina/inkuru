@@ -18,7 +18,7 @@ import { loadLibraryResult } from '@/storage/library';
 import type { LibraryEntry } from '@/storage/library';
 import { loadProgressMany } from '@/storage/readerProgress';
 import type { ReaderProgress } from '@/storage/readerProgress';
-import { CARD_GAP, mangaCardWidth } from '@/theme/gridLayout';
+import { GRID_CELL_PADDING, mangaCardWidth } from '@/theme/gridLayout';
 import { orderLibrary, sameEntries, sameProgress } from './orderLibrary';
 
 let cachedEntries: LibraryEntry[] | null = null;
@@ -112,51 +112,83 @@ export default function LibraryScreen() {
       router.push({ pathname: '/manga', params: { path, title } }),
     [router],
   );
+  const renderItem = useCallback(
+    ({ item }: { item: LibraryEntry }) => (
+      // FlatList does not measure root margins, so the row gap lives in padding
+      <View style={{ paddingHorizontal: GRID_CELL_PADDING }}>
+        <MangaGridCard
+          path={item.path}
+          title={item.title}
+          cover={item.cover}
+          width={cardWidth}
+          onOpen={openManga}
+        />
+      </View>
+    ),
+    [cardWidth, openManga],
+  );
+  const empty = loaded && !failed && entries.length === 0;
 
   return (
     <Screen>
       {entries.length > 0 ? (
-        <View className="px-5 pt-4">
-          <SectionTitle className="mb-3">Biblioteca</SectionTitle>
+        <View className="px-5 pb-3 pt-4">
+          <SectionTitle>Biblioteca</SectionTitle>
         </View>
       ) : null}
 
-      {failed ? (
-        <ErrorState
-          message="No se pudo leer la biblioteca"
-          onRetry={retry}
-        />
-      ) : !loaded ? (
-        <MangaGridSkeleton cardWidth={cardWidth} />
-      ) : entries.length === 0 ? (
-        <EmptyState
-          icon="bookmark"
-          title="Biblioteca vacía"
-          subtitle="Guarda un manga para retomarlo aquí."
-        />
-      ) : (
-        <FlatList
-          ref={listRef}
-          data={visible}
-          keyExtractor={(item) => item.path}
-          numColumns={3}
-          columnWrapperStyle={{ gap: CARD_GAP }}
-          contentContainerStyle={{
-            paddingHorizontal: 20,
+      <View className="flex-1 px-5">
+        {failed ? (
+          <ErrorState
+            message="No se pudo leer la biblioteca"
+            onRetry={retry}
+          />
+        ) : !loaded ? (
+          // Same box as the list, minus the tab bar strip: whole rows only
+          <View
+            className="flex-1"
+            style={{
+              marginBottom: insets.bottom + TAB_BAR_CLEARANCE,
+              paddingTop: 16,
+            }}
+          >
+            <MangaGridSkeleton cardWidth={cardWidth} />
+          </View>
+        ) : entries.length > 0 ? (
+          <FlatList
+            ref={listRef}
+            data={visible}
+            keyExtractor={(item) => item.path}
+            numColumns={3}
+            renderItem={renderItem}
+            // The px-5 wrapper owns the outer padding; cells add the gap
+            contentContainerStyle={{
+              paddingTop: 4,
+              paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+              flexGrow: 1,
+            }}
+            showsVerticalScrollIndicator={false}
+          />
+        ) : null}
+      </View>
+
+      {/* Same overlay box as Discover's empty state, so both center alike */}
+      {empty ? (
+        <View
+          pointerEvents="none"
+          className="absolute inset-0 items-center justify-center"
+          style={{
+            paddingTop: insets.top + 16,
             paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
           }}
-          renderItem={({ item }) => (
-            <MangaGridCard
-              path={item.path}
-              title={item.title}
-              cover={item.cover}
-              width={cardWidth}
-              onOpen={openManga}
-            />
-          )}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+        >
+          <EmptyState
+            icon="bookmark"
+            title="Biblioteca vacía"
+            subtitle="Guarda un manga para retomarlo aquí."
+          />
+        </View>
+      ) : null}
     </Screen>
   );
 }
