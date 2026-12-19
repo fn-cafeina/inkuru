@@ -3,21 +3,18 @@
 // combination is cached; later pages are re-requested.
 const CATALOG_PATH = '/biblioteca';
 
-/** The site caps the genre checkboxes at five. */
-export const MAX_GENRES = 5;
-
 export interface CatalogFilter {
   type: string | null;
   demography: string | null;
   status: string | null;
-  genres: string[];
+  genre: string | null;
 }
 
 export const EMPTY_FILTER: CatalogFilter = {
   type: null,
   demography: null,
   status: null,
-  genres: [],
+  genre: null,
 };
 
 export interface FilterOption {
@@ -175,8 +172,8 @@ export function catalogQuery(filter: CatalogFilter, page: number): string {
   if (filter.status !== null) {
     params.set('status', filter.status);
   }
-  for (const genre of filter.genres) {
-    params.append('genders[]', genre);
+  if (filter.genre !== null) {
+    params.append('genders[]', filter.genre);
   }
   if (page > 1) {
     params.set('page', String(page));
@@ -191,14 +188,12 @@ export function filterSummary(filter: CatalogFilter): string | null {
   const type = optionLabel(CATALOG_TYPES, filter.type);
   const demography = optionLabel(CATALOG_DEMOGRAPHIES, filter.demography);
   const status = optionLabel(CATALOG_STATUSES, filter.status);
-  const genreLabels = filter.genres
-    .map((genre) => optionLabel(CATALOG_GENRES, genre))
-    .filter((label): label is string => label !== null);
+  const genre = optionLabel(CATALOG_GENRES, filter.genre);
 
   if (type !== null) labels.push(type);
   if (demography !== null) labels.push(demography);
   if (status !== null) labels.push(status);
-  labels.push(...genreLabels);
+  if (genre !== null) labels.push(genre);
 
   if (labels.length === 0) return null;
   if (labels.length === 1) return labels[0] ?? null;

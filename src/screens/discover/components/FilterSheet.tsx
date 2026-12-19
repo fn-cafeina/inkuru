@@ -15,7 +15,6 @@ import {
   CATALOG_GENRES,
   CATALOG_STATUSES,
   CATALOG_TYPES,
-  MAX_GENRES,
 } from '@/source/catalogFilter';
 import type { CatalogFilter, FilterOption } from '@/source/catalogFilter';
 import { useColors } from '@/theme/colors';
@@ -133,20 +132,11 @@ export function FilterSheet() {
       update({ status: active ? null : value }),
     [update],
   );
-  const toggleGenre = useCallback((value: string, active: boolean) => {
-    const current = getFilterState().filter;
-    let genres = current.genres;
-
-    if (active) {
-      genres = current.genres.filter((genre) => genre !== value);
-    } else if (current.genres.length < MAX_GENRES) {
-      genres = [...current.genres, value];
-    }
-
-    if (genres !== current.genres) {
-      setCatalogFilter({ ...current, genres });
-    }
-  }, []);
+  // One genre at a time, like rokimu: tapping the active value clears it
+  const toggleGenre = useCallback(
+    (value: string, active: boolean) => update({ genre: active ? null : value }),
+    [update],
+  );
 
   // Back closes the sheet instead of leaving the tab with the sheet still up
   useEffect(() => {
@@ -195,22 +185,12 @@ export function FilterSheet() {
           showsVerticalScrollIndicator={false}
           style={{ maxHeight: 460 }}
         >
-          <Section
-            title={
-              filter.genres.length > 0
-                ? `Género · ${filter.genres.length}/${MAX_GENRES}`
-                : 'Género'
-            }
-          >
-            {CATALOG_GENRES.map((genre) => (
-              <Chip
-                key={genre.value}
-                label={genre.label}
-                value={genre.value}
-                active={filter.genres.includes(genre.value)}
-                onToggle={toggleGenre}
-              />
-            ))}
+          <Section title="Género">
+            <Options
+              options={CATALOG_GENRES}
+              selected={filter.genre}
+              onToggle={toggleGenre}
+            />
           </Section>
 
           <Section title="Demografía">

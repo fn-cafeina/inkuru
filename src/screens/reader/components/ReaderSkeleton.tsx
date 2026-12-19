@@ -29,24 +29,15 @@ export function ReaderSkeleton({
         {mode === 'webtoon' ? (
           <View style={{ width }}>
             {/* Real pages stack with no gap, so the skeleton must not hint at one. */}
+            <Skeleton className="w-full" style={{ height: pageHeight }} />
             <Skeleton
-              tone="dark"
-              className="w-full"
-              style={{ height: pageHeight }}
-            />
-            <Skeleton
-              tone="dark"
               className="w-full"
               style={{ height: pageHeight * 0.6 }}
             />
-            <Skeleton
-              tone="dark"
-              className="w-full"
-              style={{ height: pageHeight }}
-            />
+            <Skeleton className="w-full" style={{ height: pageHeight }} />
           </View>
         ) : (
-          <Skeleton tone="dark" style={{ width, height }} />
+          <Skeleton style={{ width, height }} />
         )}
       </View>
       <View className="absolute inset-0 items-center justify-center">
