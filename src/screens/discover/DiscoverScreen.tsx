@@ -9,11 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import {
-  useFocusEffect,
-  useRouter,
-  useScrollToTop,
-} from 'expo-router';
+import { useRouter, useScrollToTop } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -21,7 +17,6 @@ import { ErrorState } from '@/components/ErrorState';
 import { MangaGridCard } from '@/components/MangaGridCard';
 import { Screen } from '@/components/Screen';
 import { MangaGridSkeleton } from '@/components/Skeleton';
-import { useTabBarManager } from '@/hooks/useTabBarManager';
 import { TAB_BAR_CLEARANCE } from '@/navigation/FloatingTabBar';
 import type { MangaListItem } from '@/source/zonatmo';
 import { useColors } from '@/theme/colors';
@@ -141,7 +136,6 @@ function DiscoverResults({ term }: { term: string }) {
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<MangaListItem>>(null);
   useScrollToTop(listRef);
-  const { handleScroll, reset } = useTabBarManager();
   const insets = useSafeAreaInsets();
   const {
     items,
@@ -159,14 +153,7 @@ function DiscoverResults({ term }: { term: string }) {
 
   useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
-    reset();
-  }, [term, reset]);
-
-  useFocusEffect(
-    useCallback(() => {
-      reset();
-    }, [reset]),
-  );
+  }, [term]);
 
   const openManga = useCallback(
     (path: string, title: string) =>
@@ -198,8 +185,6 @@ function DiscoverResults({ term }: { term: string }) {
         paddingHorizontal: 20,
         paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
       }}
-      onScroll={handleScroll}
-      scrollEventThrottle={16}
       renderItem={({ item }) => (
         <MangaGridCard
           path={item.path}

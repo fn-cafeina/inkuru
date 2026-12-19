@@ -13,7 +13,6 @@ import { MangaGridCard } from '@/components/MangaGridCard';
 import { MangaGridSkeleton } from '@/components/Skeleton';
 import { SectionTitle } from '@/components/SectionTitle';
 import { Screen } from '@/components/Screen';
-import { useTabBarManager } from '@/hooks/useTabBarManager';
 import { TAB_BAR_CLEARANCE } from '@/navigation/FloatingTabBar';
 import { loadLibraryResult } from '@/storage/library';
 import type { LibraryEntry } from '@/storage/library';
@@ -29,7 +28,6 @@ export default function LibraryScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { handleScroll, reset } = useTabBarManager();
   const listRef = useRef<FlatList<LibraryEntry>>(null);
   useScrollToTop(listRef);
   const [entries, setEntries] = useState<LibraryEntry[]>(
@@ -102,9 +100,8 @@ export default function LibraryScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      reset();
       void load();
-    }, [load, reset]),
+    }, [load]),
   );
 
   const retry = () => {
@@ -148,8 +145,6 @@ export default function LibraryScreen() {
             paddingHorizontal: 20,
             paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
           }}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
           renderItem={({ item }) => (
             <MangaGridCard
               path={item.path}

@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/Screen';
@@ -10,7 +9,6 @@ import { SettingRow } from '@/components/SettingRow';
 import { SettingSection } from '@/components/SettingSection';
 import { SwitchRow } from '@/components/SwitchRow';
 import { setDownloadConcurrency } from '@/downloads/manager';
-import { useTabBarManager } from '@/hooks/useTabBarManager';
 import { TAB_BAR_CLEARANCE } from '@/navigation/FloatingTabBar';
 import {
   DEFAULT_DOWNLOAD_CONCURRENCY,
@@ -32,7 +30,6 @@ import { openUpdate } from '@/update/flow';
 export default function SettingsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { handleScroll, reset } = useTabBarManager();
   const update = useSyncExternalStore(subscribeUpdates, getUpdateState);
   const [concurrency, setConcurrency] = useState(DEFAULT_DOWNLOAD_CONCURRENCY);
 
@@ -49,12 +46,6 @@ export default function SettingsScreen() {
   useEffect(() => {
     void checkForUpdate();
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      reset();
-    }, [reset]),
-  );
 
   const release = update.available;
   const subtitle = update.checking
@@ -74,8 +65,6 @@ export default function SettingsScreen() {
     <Screen>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 16,

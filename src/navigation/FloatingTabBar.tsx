@@ -1,17 +1,11 @@
 import { Feather } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { AnimatedPressable } from '@/components/AnimatedPressable';
 import { useColors } from '@/theme/colors';
 import { getUpdateState, subscribeUpdates } from '@/update/check';
-import { useTabBarVisibility } from './tabBarState';
 
 // 16px gap under the pill + 60px pill (py-2 + 44px icon button).
 export const TAB_BAR_CLEARANCE = 76;
@@ -21,14 +15,14 @@ const GAP_BELOW = 16;
 type TabName = 'index' | 'discover' | 'settings';
 
 const ICONS: Record<TabName, keyof typeof Feather.glyphMap> = {
-  index: 'book-open',
+  index: 'bookmark',
   discover: 'compass',
   settings: 'settings',
 };
 
 /**
- * Rokimu-style floating pill: absolutely positioned over the scenes, slides
- * away while scrolling, and dots the settings tab when an update is available.
+ * Rokimu-style floating pill: absolutely positioned over the scenes, always
+ * on screen, and dots the settings tab when an update is available.
  */
 export function FloatingTabBar({
   state,
@@ -37,35 +31,18 @@ export function FloatingTabBar({
   insets,
 }: BottomTabBarProps) {
   const colors = useColors();
-  const visible = useTabBarVisibility();
   const update = useSyncExternalStore(subscribeUpdates, getUpdateState);
-  const hideDistance = insets.bottom + TAB_BAR_CLEARANCE;
-
-  const translateY = useSharedValue(0);
-
-  useEffect(() => {
-    translateY.value = withTiming(visible ? 0 : hideDistance, {
-      duration: 250,
-    });
-  }, [visible, hideDistance, translateY]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   return (
-    <Animated.View
+    <View
       pointerEvents="box-none"
-      style={[
-        {
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: insets.bottom + GAP_BELOW,
-          alignItems: 'center',
-        },
-        animatedStyle,
-      ]}
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: insets.bottom + GAP_BELOW,
+        alignItems: 'center',
+      }}
     >
       <View
         className="flex-row items-center justify-center gap-4 rounded-xl px-4 py-2"
@@ -113,6 +90,6 @@ export function FloatingTabBar({
           );
         })}
       </View>
-    </Animated.View>
+    </View>
   );
 }
