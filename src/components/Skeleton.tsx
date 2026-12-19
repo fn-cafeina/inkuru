@@ -68,8 +68,8 @@ export function Skeleton({ className, style }: Props) {
 
 const ROW_GAP = 12;
 const CONTENT_TOP = 4;
-// mt-2 + two 14px title lines + the 6px gap between them
-const TITLE_BLOCK = 8 + 14 + 6 + 14;
+// mt-2 + two 20px title line boxes (14px bone + 6px leading)
+const TITLE_BLOCK = 8 + 20 + 20;
 
 /** Mirrors the shared 3-column grid card: cover, then the two title lines.
  *  The px-5 wrapper and tab bar offset live in the screen. */
@@ -101,7 +101,7 @@ export function MangaGridSkeleton({ cardWidth }: { cardWidth: number }) {
                 className="rounded-xl"
                 style={{ width: cardWidth, height: coverHeight }}
               />
-              <View className="mt-2 gap-1.5">
+              <View className="mt-2 gap-1.5 pb-1.5">
                 <Skeleton className="h-3.5 w-[85%] rounded" />
                 <Skeleton className="h-3.5 w-[55%] rounded" />
               </View>
