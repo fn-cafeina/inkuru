@@ -32,9 +32,9 @@ export function MangaSkeleton({ topBar }: { topBar: ReactNode }) {
           <Skeleton className="h-full w-full rounded-2xl" />
         </View>
         <View className="ml-4 flex-1">
-          <Skeleton className="h-6 w-4/5 rounded" />
-          <Skeleton className="mt-2 h-6 w-3/5 rounded" />
-          <Skeleton className="mt-2 h-[22px] w-[72px] self-start rounded-lg" />
+          <Skeleton className="h-6 w-[90%] rounded" />
+          <Skeleton className="mt-2 h-6 w-[60%] rounded" />
+          <Skeleton className="mt-2 h-[22px] w-20 self-start rounded-lg" />
         </View>
       </View>
 
@@ -48,16 +48,13 @@ export function MangaSkeleton({ topBar }: { topBar: ReactNode }) {
         <Skeleton className="h-14 rounded-xl" />
       </View>
 
-      {/* Real synopsis is text-sm on leading-6 collapsed at 6 lines:
+      {/* Three lines like rokimu's DetailSkeleton: text-sm on leading-6,
           14px bone + 10px gap = 24px line */}
       <View className="mt-6 px-5">
         <Skeleton className="mb-3 h-3.5 w-16 rounded" />
         <View className="gap-2.5">
           <Skeleton className="h-3.5 w-full rounded" />
           <Skeleton className="h-3.5 w-[92%] rounded" />
-          <Skeleton className="h-3.5 w-full rounded" />
-          <Skeleton className="h-3.5 w-[88%] rounded" />
-          <Skeleton className="h-3.5 w-[95%] rounded" />
           <Skeleton className="h-3.5 w-[65%] rounded" />
         </View>
       </View>
