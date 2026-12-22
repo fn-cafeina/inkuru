@@ -19,7 +19,10 @@ export function ErrorState({
   const accent = dark ? palette.dark.accent : colors.accent;
 
   return (
-    <View className="flex-1 items-center justify-center px-5">
+    <View
+      pointerEvents="box-none"
+      className="flex-1 items-center justify-center px-5"
+    >
       <Feather name="alert-circle" size={48} color={muted} />
       <Text
         className="mt-4 text-center text-sm font-semibold text-neutral-500"

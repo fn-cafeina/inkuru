@@ -288,21 +288,25 @@ function DiscoverResults({
           </View>
         ) : null}
 
-        {status === 'error' ? (
-          <ErrorState message={errorCopy(term)} onRetry={reload} />
-        ) : null}
       </View>
 
-      {/* Overlay, not a list empty component: it covers the search header too,
-          so the state centers like the library one instead of sitting lower */}
+      {/* Same overlay box as the empty state; box-none keeps the search header reachable */}
+      {status === 'error' ? (
+        <View
+          pointerEvents="box-none"
+          className="absolute inset-0 items-center justify-center"
+          style={{ paddingTop: insets.top + 16, paddingBottom: TAB_BAR_CLEARANCE + insets.bottom }}
+        >
+          <ErrorState message={errorCopy(term)} onRetry={reload} />
+        </View>
+      ) : null}
+
+      {/* Overlay, not a list empty component: centers like the library one */}
       {status === 'empty' ? (
         <View
           pointerEvents="none"
           className="absolute inset-0 items-center justify-center"
-          style={{
-            paddingTop: insets.top + 16,
-            paddingBottom: TAB_BAR_CLEARANCE + insets.bottom,
-          }}
+          style={{ paddingTop: insets.top + 16, paddingBottom: TAB_BAR_CLEARANCE + insets.bottom }}
         >
           <EmptyState {...emptyCopy(term)} />
         </View>
