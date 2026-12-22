@@ -3,8 +3,6 @@ import { Feather } from '@expo/vector-icons';
 import {
   ActivityIndicator,
   FlatList,
-  KeyboardAvoidingView,
-  Platform,
   RefreshControl,
   Text,
   TextInput,
@@ -68,11 +66,9 @@ export default function DiscoverScreen() {
 
   return (
     <View className="flex-1 bg-black">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'android' ? 'height' : 'padding'}
-      >
-        <View
+      {/* No KeyboardAvoidingView: the search input sits at the top and Android
+          pans the window itself, so overlays keep centering with the keyboard up */}
+      <View
           className="px-5 pb-4"
           style={{ paddingTop: insets.top + 16 }}
         >
@@ -147,8 +143,7 @@ export default function DiscoverScreen() {
           ) : null}
         </View>
 
-        <DiscoverResults term={term} filter={filter} />
-      </KeyboardAvoidingView>
+      <DiscoverResults term={term} filter={filter} />
     </View>
   );
 }
