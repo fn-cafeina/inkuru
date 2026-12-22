@@ -3,6 +3,7 @@ import { Alert, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
 import { MangaChapterList } from './components/MangaChapterList';
@@ -241,6 +242,21 @@ export default function MangaScreen() {
           {topBar}
           <ErrorState message="No se pudo cargar el manga" onRetry={reload} />
         </View>
+      ) : manga && visibleChapters.length === 0 ? (
+        <>
+          {topBar}
+          {/* Same overlay box as the library's empty state */}
+          <View
+            pointerEvents="none"
+            className="absolute inset-0 items-center justify-center"
+            style={{
+              paddingTop: insets.top + 16,
+              paddingBottom: insets.bottom + 24,
+            }}
+          >
+            <EmptyState icon="book" title="Sin capítulos disponibles" />
+          </View>
+        </>
       ) : manga ? (
         <MangaChapterList
           topBar={topBar}

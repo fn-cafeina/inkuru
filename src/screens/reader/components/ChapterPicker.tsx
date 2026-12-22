@@ -104,7 +104,9 @@ export function ChapterPicker({
           )
         }
         ListEmptyComponent={<EmptyState icon="book" title="Sin capítulos" />}
+        style={{ flex: 1 }}
         contentContainerStyle={{
+          flexGrow: 1,
           paddingTop: APP_BAR_GAP,
           paddingBottom: insets.bottom + 16,
         }}

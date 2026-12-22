@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useCallback, useMemo } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 
-import { EmptyState } from '@/components/EmptyState';
 import type { MangaChapter, MangaDetail } from '@/source/zonatmo';
 import { useColors } from '@/theme/colors';
 import type { ChapterRange } from '@/screens/manga/chapters';
@@ -108,9 +107,6 @@ export function MangaChapterList({
       }
       ListFooterComponent={
         <View style={{ height: bottomInset + 24 }} />
-      }
-      ListEmptyComponent={
-        <EmptyState icon="book" title="Sin capítulos disponibles" />
       }
       refreshControl={
         <RefreshControl
