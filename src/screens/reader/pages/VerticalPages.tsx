@@ -63,16 +63,16 @@ export function VerticalPages({
         if (restoreRef.current.pending) {
           if (index === initialIndex) {
             restoreRef.current.pending = false;
-          } else if (!restoreRef.current.retried) {
-            // Landing short of the target: re-anchor once, then wait for the
-            // target to scroll into view.
-            restoreRef.current.retried = true;
-            listRef.current?.scrollToIndex({
-              index: initialIndex,
-              animated: false,
-            });
-            return;
           } else {
+            // index 0 is the report before the initial scroll lands, not a
+            // landing short of the target: do not spend the retry on it.
+            if (index > 0 && !restoreRef.current.retried) {
+              restoreRef.current.retried = true;
+              listRef.current?.scrollToIndex({
+                index: initialIndex,
+                animated: false,
+              });
+            }
             return;
           }
         }
@@ -144,6 +144,7 @@ export function VerticalPages({
       return;
     }
 
+    restoreRef.current.pending = false;
     listRef.current?.scrollToIndex({ index, animated: true });
   };
 
@@ -193,6 +194,10 @@ export function VerticalPages({
       }
       showsVerticalScrollIndicator={false}
       scrollEnabled={!zoomed}
+      // An interrupted restore must not keep ignoring page reports forever.
+      onScrollBeginDrag={() => {
+        restoreRef.current.pending = false;
+      }}
       removeClippedSubviews={false}
       onScrollToIndexFailed={onScrollToIndexFailed}
       onViewableItemsChanged={onViewableItemsChanged}
